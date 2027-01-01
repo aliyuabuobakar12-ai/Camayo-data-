@@ -346,7 +346,7 @@ app.post("/api/buy", auth, async (req,res)=>{
   if (!VTPASS_API_KEY || !VTPASS_PUBLIC_KEY)
     return res.status(503).json({message:"VTpass API keys ba su cikin .env."});
 
-  const request_id = "CAMAYO_" + Date.now() + "_" + crypto.randomBytes(3).toString("hex");
+  const request_id = (() => { const p = new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()); const v = Object.fromEntries(p.map(x => [x.type,x.value])); return v.year + v.month + v.day + v.hour + v.minute + crypto.randomBytes(6).toString("hex"); })();
   try {
     const variation = await vtpass("/service-variations", {serviceID});
     const found = (variation.content?.variations || []).find(v=>v.variation_code===plan);
